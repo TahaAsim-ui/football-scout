@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model League {
+  id      Int     @id @default(autoincrement())
+  name    String
+  country String
+  tier    Int     @default(1)
+  clubs   Club[]
+}
+
+model Club {
+  id       Int      @id @default(autoincrement())
+  name     String
+  leagueId Int
+  league   League   @relation(fields: [leagueId], references: [id])
+  players  Player[]
+}
+
+model Player {
+  id          Int                @id @default(autoincrement())
+  name        String
+  age         Int
+  position    String
+  clubId      Int
+  club        Club               @relation(fields: [clubId], references: [id])
+  nationality String
+  marketValue Int                // in thousands EUR
+  styleTags   String[]
+  seasonStats PlayerSeasonStats?
+  vector      PlayerVector?
+}
+
+model PlayerSeasonStats {
+  id              Int    @id @default(autoincrement())
+  playerId        Int    @unique
+  player          Player @relation(fields: [playerId], references: [id])
+  season          String
+  appearances     Int
+  minutesPlayed   Int
+  goals           Int
+  assists         Int
+  xG              Float
+  xA              Float
+  passAccuracy    Float
+  progressivePasses Int
+  progressiveCarries Int
+  pressures       Int
+  tacklesWon      Int
+  interceptions   Int
+  aerialDuelsWon  Float
+  shotsOnTarget   Float
+  keyPasses       Int
+  dribbleSuccess  Float
+}
+
+model PlayerVector {
+  id               Int    @id @default(autoincrement())
+  playerId         Int    @unique
+  player           Player @relation(fields: [playerId], references: [id])
+  attackingOutput  Float  // 0-100
+  creativity       Float
+  ballProgression  Float
+  defensiveWork    Float
+  pressing         Float
+  efficiency       Float
+}
